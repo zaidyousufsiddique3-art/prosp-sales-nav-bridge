@@ -5,6 +5,7 @@ from pathlib import Path
 from urllib.request import Request, build_opener, HTTPRedirectHandler, ProxyHandler
 from urllib.error import HTTPError, URLError
 from bridge import Blocked, canonical_profile, private_write, private_output_path
+from private_key import initialize, resolve_key, key_value
 
 BASE="https://prosp.ai/api/v1"
 ROUTES={
@@ -128,18 +129,33 @@ def transfer(call,target,urls,approved_digest,actual_digest,confirm,result_path)
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
     sub=ap.add_subparsers(dest="cmd",required=True)
+    sub.add_parser("setup",help="Create the blank private key file; never reads an existing key")
+    sub.add_parser("status",help="Check local key presence and protection without echo or network")
+    ap.add_argument("--prompt-key",action="store_true",help="Ignore local file and use direct hidden terminal input")
     d=sub.add_parser("discover"); d.add_argument("output")
     t=sub.add_parser("enroll"); t.add_argument("target"); t.add_argument("csv"); t.add_argument("receipt")
     args=ap.parse_args()
-    key=os.environ.get("PROSP_V1_API_KEY")
-    if not key and sys.stdin.isatty():
-        import getpass
-        try: key=getpass.getpass("V1 API key (hidden; local terminal only): ")
-        except (EOFError,KeyboardInterrupt): key=None
-    if not key:
-        print("Blocked: missing V1 local environment credential",file=sys.stderr); sys.exit(2)
-    call=lambda route,payload: request(key,route,payload)
     try:
+        if args.cmd=="setup":
+            path,status=initialize()
+            print(f"{status}: {path}")
+            return
+        if args.cmd=="status":
+            configured=bool(resolve_key())
+            print("V1 key configured locally (not authenticated with API)." if configured else "V1 key not configured. Complete the private local file first.")
+            return
+        key=None if args.prompt_key else resolve_key()
+        if not key and sys.stdin.isatty():
+            import getpass, warnings
+            try:
+                with warnings.catch_warnings():
+                    warnings.simplefilter("error",getpass.GetPassWarning)
+                    key=key_value(getpass.getpass("V1 API key (hidden; local terminal only): "))
+            except (EOFError,KeyboardInterrupt,getpass.GetPassWarning):
+                key=None
+        if not key:
+            raise Blocked("V1 key missing; run setup and fill the local file yourself, or use --prompt-key in your terminal")
+        call=lambda route,payload: request(key,route,payload)
         if args.cmd=="discover":
             private_write(args.output,json.dumps(discover(call),indent=2))
             print("Private destination discovery saved.")
