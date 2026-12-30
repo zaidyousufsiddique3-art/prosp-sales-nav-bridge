@@ -6,6 +6,7 @@ from urllib.request import Request, build_opener, HTTPRedirectHandler, ProxyHand
 from urllib.error import HTTPError, URLError
 from bridge import Blocked, canonical_profile, private_write, private_output_path
 from private_key import initialize, resolve_key, key_value
+from windows_key import read_windows_key,TARGET as WINDOWS_TARGET,USERNAME as WINDOWS_USERNAME
 
 BASE="https://prosp.ai/api/v1"
 ROUTES={
@@ -131,20 +132,27 @@ def main():
     sub=ap.add_subparsers(dest="cmd",required=True)
     sub.add_parser("setup",help="Create the blank private key file; never reads an existing key")
     sub.add_parser("status",help="Check local key presence and protection without echo or network")
-    ap.add_argument("--prompt-key",action="store_true",help="Ignore local file and use direct hidden terminal input")
+    key_mode=ap.add_mutually_exclusive_group()
+    key_mode.add_argument("--prompt-key",action="store_true",help="Ignore local file and use direct hidden terminal input")
+    key_mode.add_argument("--windows-key",action="store_true",help="Opt in to exact manually created Windows Generic Credential")
     d=sub.add_parser("discover"); d.add_argument("output")
     t=sub.add_parser("enroll"); t.add_argument("target"); t.add_argument("csv"); t.add_argument("receipt")
     args=ap.parse_args()
     try:
         if args.cmd=="setup":
+            if args.windows_key:
+                print(f"Windows Credential Manager: manually add Generic Credential target {WINDOWS_TARGET}, username {WINDOWS_USERNAME}, password your V1 API key. No vault action was performed.")
+                return
             path,status=initialize()
             print(f"{status}: {path}")
             return
         if args.cmd=="status":
-            configured=bool(resolve_key())
+            configured=False if args.prompt_key else bool(read_windows_key() if args.windows_key else resolve_key())
             print("V1 key configured locally (not authenticated with API)." if configured else "V1 key not configured. Complete the private local file first.")
             return
-        key=None if args.prompt_key else resolve_key()
+        key=None if args.prompt_key else (read_windows_key() if args.windows_key else resolve_key())
+        if args.windows_key and not key:
+            raise Blocked("Windows credential not configured; manually add the exact named generic credential first")
         if not key and sys.stdin.isatty():
             import getpass, warnings
             try:

@@ -38,8 +38,23 @@ python skills/sales-nav-bridge/upstream/scripts/build_url.py --test
 ```
 These tests are offline, using synthetic records and responses only. Actual OAuth access, provider limits, tool permissions, current V1 schema, import/export and enrollment must be verified in the user's authorized environment; no real import tested.
 
+### Windows fallback: Credential Manager (one paste, no key file)
+
+If the private file's Windows ACL check is blocked, do **not** weaken permissions or retry that failed setup. Use your own Windows Credential Manager instead:
+
+1. Search for **Credential Manager** in Windows Start; choose **Windows Credentials** → **Add a generic credential**.
+2. Enter exactly:
+   - Internet or network address: `ProspSalesNavBridge`
+   - User name: `ProspV1`
+   - Password: paste your own V1 API key once. Save it yourself.
+3. Close Credential Manager. Tell Claude you created the entry and explicitly approve this storage mode. Claude may run `python skills/sales-nav-bridge/scripts/v1.py --windows-key status`; only local configured/not configured/blocked status is returned. No Prosp API call occurs.
+4. After separate approval for destination discovery, use the same `--windows-key` flag before `discover` or `enroll`. This option reads only the exact generic credential from the current Windows user's vault; it never enumerates, creates, edits or deletes entries, and never falls back silently to the private file or environment. The helper's existing campaign consent and enrollment safeguards remain unchanged.
+
+If Credential Manager is unavailable in Claude's current Windows logon session or the saved credential is not supported text, use the masked terminal fallback. To rotate/remove, edit only your exact entry manually from Windows Credential Manager. No key in chat, terminal command arguments, screenshots or Git. Native OS-vault creation/read has not been tested with real credentials; the narrow reader is covered with synthetic mocked Win32 responses. Windows Login/profile restrictions may still apply.
+
 ## Sources
 - [Claude Code MCP](https://code.claude.com/docs/en/mcp), [Prosp V2 MCP catalog](https://www.prosp.ai/mcp/docs), [Prosp V1 guide](https://prospai.apidocumentation.com/guide/prosp-api), [V1 spec](https://prospai.apidocumentation.com/prosp-api).
+- [Microsoft Credential Manager](https://support.microsoft.com/en-us/windows/security/credential-manager-in-windows), [CredReadW](https://learn.microsoft.com/en-us/windows/win32/api/wincred/nf-wincred-credreadw), [CREDENTIALW](https://learn.microsoft.com/en-us/windows/win32/api/wincred/ns-wincred-credentialw), [CredFree](https://learn.microsoft.com/en-us/windows/win32/api/wincred/nf-wincred-credfree).
 - [LinkedIn connection degrees](https://www.linkedin.com/help/linkedin/answer/a528043/)
 - [LaGrowthMachine URL builder, pinned commit](https://github.com/LaGrowthMachine/gtm-system/tree/acb9aae6d2be3843aa22e303095f1cc6b06eb833/skills/sales-nav-search-builder), MIT license in vendored directory. Public upstream files only, unchanged. No attachment, private records or secrets.
 
