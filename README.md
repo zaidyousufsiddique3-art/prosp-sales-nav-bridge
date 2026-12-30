@@ -22,7 +22,9 @@ claude mcp add --transport http prosp https://app.prosp.ai/mcp
 Start a fresh Claude Code session if needed for discovery; use `/mcp` to authenticate through official browser OAuth for your Prosp V2 user. Connection status and workspace membership need verification. The optional plugin manifest supports local `claude --plugin-dir .` for plugin testing; the skill-copy method is the simplest. Python 3.10+ required; no third-party Python dependencies. No real test account necessary for offline tests.
 
 Paste into Claude Code:
-> Install the sales-nav-bridge skill from this reviewed repository using its README. Configure Prosp V2 MCP with the official endpoint only, let me complete OAuth, and verify my identity/workspaces. Do not ask for passwords or keys in chat. Run offline tests. Do not import or enroll any leads until I approve the plan.
+> Install or update the sales-nav-bridge skill from this repository. Run first-time onboarding NOW for both Prosp V2 MCP and Prosp V1 API. Let me sign into V2 through OAuth. For V1, check whether my key is configured; if missing, ask me for it via the private local key setup and offer to open the exact file. Wait for me to paste and save it, or explicitly skip V1. If Windows blocks the private file, guide me to Credential Manager or the masked terminal option. Never ask me to paste keys into this chat. Verify both setup statuses separately. Run offline tests. Do not import leads, discover V1 destinations or enroll them until separately approved.
+
+The V1 key prompt is part of first-run onboarding, before any lead-list or CSV work. V1 transfer itself is still optional; the user can explicitly skip V1 setup and use V2/CSV only. An existing local key is not re-requested. V1 status is local only and does not verify API authentication.
 
 ### Use
 > Create a lead list for our UK sender: B2B SaaS founders, 10–50 staff, English, recently posted in 30 days, only 2nd-degree contacts, 10-lead pilot. Ask for sender/workspace if unclear. Show plan and wait.
@@ -59,7 +61,7 @@ If Credential Manager is unavailable in Claude's current Windows logon session o
 - [LaGrowthMachine URL builder, pinned commit](https://github.com/LaGrowthMachine/gtm-system/tree/acb9aae6d2be3843aa22e303095f1cc6b06eb833/skills/sales-nav-search-builder), MIT license in vendored directory. Public upstream files only, unchanged. No attachment, private records or secrets.
 
 ## V1 transfer (optional)
-**One-time setup (no technical key handling needed):**
+**One-time key setup during onboarding (no technical key handling needed):**
 
 1. In your Claude Code chat, ask Claude to run the setup command below from the cloned repository. It creates a blank local file and tells you the path, without reading or overwriting an existing file.
 
