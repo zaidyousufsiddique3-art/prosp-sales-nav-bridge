@@ -1,0 +1,1 @@
+Unmodified scripts and reference tables from LaGrowthMachine/gtm-system, pinned commit acb9aae6d2be3843aa22e303095f1cc6b06eb833 (MIT). See LICENSE. Source: https://github.com/LaGrowthMachine/gtm-system/tree/acb9aae6d2be3843aa22e303095f1cc6b06eb833/skills/sales-nav-search-builder

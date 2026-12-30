@@ -1,0 +1,12 @@
+.env
+.env.*
+*.csv
+*.private.json
+*.sqlite*
+__pycache__/
+*.pyc
+.private/
+runs/
+private-*
+*.jsonl
+*receipt*
